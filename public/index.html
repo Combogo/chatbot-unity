@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>ComboBoy Researcher</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Alumni+Sans+SC:ital,wght@0,700;1,700&family=Fira+Code:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/svg+xml" href="/assets/icons/combogo_icon.svg">    
+    <link rel="alternate icon" href="/assets/icons/combogo_icon.svg">    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- Bibliotecas Externas: PeerJS, DOMPurify (Segurança) -->
+    <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.6/purify.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+</head>
+<body>
+
+<div id="tour-overlay"></div>
+<div id="tour-card">
+    <h3 id="tour-title" style="margin: 0 0 15px 0; color: #F58220; font-size: 1.4rem;"></h3>
+    <p id="tour-text" style="color: #c9d1d9; font-size: 0.95rem; line-height: 1.6; margin-bottom: 25px;"></p>
+    <button id="tour-btn-next" class="btn-confirmar" style="width: 100%; font-size: 1rem;">Avançar</button>
+</div>
+
+<div id="modal-auth" class="modal-overlay" style="display: none; z-index: 999999 !important;">
+    <div class="modal-content" style="text-align: center; position: relative; width: 310px; max-width: 90vw; padding: 22px 20px;">
+        <button id="btn-auth-fechar" class="btn-fechar-modal">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+        <div style="font-family: 'Alumni Sans SC', sans-serif; font-size: 2.8rem; line-height: 1; margin-bottom: 2px;">
+            <span style="color: var(--brand-color, #F58220); font-weight: 700; font-style: italic;">COMBO</span><span style="color: #FFFFFF; font-weight: 700;">BOY</span>
+        </div>
+        <h2 style="margin-bottom: 3px; font-size: 1.15rem;">Sincronize seus Projetos</h2>
+        <p style="color: #8b949e; margin-bottom: 14px; font-size: 0.8rem;">Crie uma conta para colaborar em tempo real.</p>
+        
+        <div id="auth-error-msg" style="color: #ff7b72; font-size: 0.8rem; margin-bottom: 10px; min-height: 14px; font-weight: 500;"></div>
+
+        <input type="email" id="email-input" placeholder="E-mail" style="padding: 10px 12px; margin-bottom: 10px; font-size: 0.88rem;">
+        <input type="password" id="senha-input" placeholder="Senha (Mín. 6 caracteres)" style="padding: 10px 12px; margin-bottom: 14px; font-size: 0.88rem;">
+        
+        <button id="btn-login-email" class="btn-confirmar" style="width: 100%; margin-bottom: 8px; padding: 10px; font-size: 0.9rem;">Entrar</button>
+        <button id="btn-cadastro-email" class="btn-cancelar" style="width: 100%; margin-bottom: 14px; padding: 8px; font-size: 0.85rem;">Criar Conta</button>
+        
+        <div style="display: flex; align-items: center; margin: 10px 0; color: #8b949e; font-size: 0.75rem;">
+            <hr style="flex: 1; border-color: rgba(255,255,255,0.1);"> <span style="padding: 0 8px;">OU</span> <hr style="flex: 1; border-color: rgba(255,255,255,0.1);">
+        </div>
+
+        <button id="btn-login-google" class="btn-cancelar" style="width: 100%; padding: 8px; font-size: 0.85rem; display: flex; align-items: center; justify-content: center; gap: 8px;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+            Entrar com Google
+        </button>
+    </div>
+</div>
+
+<div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+<div id="app-interface" style="display: flex; width: 100%; height: 100%;">
+    <aside id="sidebar">
+        <div class="sidebar-top">
+            <div style="display: flex; align-items: center; gap: 8px;" id="brand-header">
+                <img src="/assets/icons/combogo_icon.svg" alt="Logo" style="width: 26px; height: 26px; border-radius: 6px; object-fit: cover;">
+                <div style="font-family: 'Alumni Sans SC', sans-serif; font-size: 1.6rem; line-height: 1; padding-top: 4px;">
+                    <span style="color: var(--brand-color, #F58220); font-weight: 700; font-style: italic;">COMBO</span><span style="color: #FFFFFF; font-weight: 700;">BOY</span>
+                </div>
+            </div>
+            <button id="btn-toggle-sidebar" title="Recolher/Expandir menu">
+                <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+            </button>
+        </div>
+
+        <div class="sidebar-header">
+            <button id="btn-novo-projeto" class="btn-novo-projeto">
+                <span class="icone-btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg></span>
+                <span class="texto-btn">Novo Projeto</span>
+            </button>
+            <div id="sidebar-search-wrapper" style="margin-top: 10px; position: relative; width: 100%;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8b949e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); pointer-events: none;"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                <input type="text" id="input-pesquisa-sidebar" placeholder="Pesquisar projetos, conversas..." style="width: 100%; padding: 7px 28px 7px 30px; background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.08); border-radius: 6px; color: #e6edf3; font-size: 0.8rem; font-family: inherit; outline: none; transition: border-color 0.2s;">
+                <button id="btn-limpar-pesquisa" type="button" style="display: none; position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: transparent; border: none; color: #8b949e; cursor: pointer; font-size: 0.75rem; padding: 2px;">✕</button>
+            </div>
+        </div>
+        
+        <div id="lista-projetos"></div>
+
+        <div class="sidebar-footer" style="flex-direction: column; gap: 10px; display: flex; position: relative;">
+            <button id="btn-config-menu" class="btn-config">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                <span class="texto-btn">Configurações</span>
+            </button>
+            <button id="btn-profile-menu" class="btn-config">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                <span class="texto-btn">Minha Conta</span>
+            </button>
+            
+            <div id="btn-apoio" class="btn-apoio" style="cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 15px; transition: opacity 0.3s;">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="#ff4d4d" stroke="#ff4d4d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-top: -2px;"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+                <span class="texto-btn" style="font-size: 1.05rem; color: #8b949e; font-weight: 500;">Apoie o Projeto</span>
+            </div>
+        </div>
+    </aside>
+
+    <main id="main-area" style="position: relative;">
+        <header id="chat-header">
+            <div class="header-left" style="display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0;">
+                <button id="btn-mobile-sidebar" class="mobile-menu-btn">
+                    <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+                </button>
+                <div id="header-title-container" style="overflow: hidden;">
+                    <span id="header-title">ComboBoy Researcher</span>
+                    <span id="header-subtitle"></span>
+                </div>
+            </div>
+
+            <div class="header-center" style="flex: 1; display: flex; justify-content: center;">
+                <button id="btn-historico-header" title="Histórico de Perguntas" class="header-btn" style="background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 20px; padding: 6px 14px;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                </button>
+            </div>
+
+            <div class="header-right" style="display: flex; align-items: center; gap: 10px; flex-shrink: 0; flex: 1; justify-content: flex-end;">
+                <button id="btn-grid-servicos" title="Serviços Combogó" class="header-btn" style="display: none;">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="4" height="4" rx="1"></rect>
+                        <rect x="10" y="3" width="4" height="4" rx="1"></rect>
+                        <rect x="17" y="3" width="4" height="4" rx="1"></rect>
+                        <rect x="3" y="10" width="4" height="4" rx="1"></rect>
+                        <rect x="10" y="10" width="4" height="4" rx="1"></rect>
+                        <rect x="17" y="10" width="4" height="4" rx="1"></rect>
+                        <rect x="3" y="17" width="4" height="4" rx="1"></rect>
+                        <rect x="10" y="17" width="4" height="4" rx="1"></rect>
+                        <rect x="17" y="17" width="4" height="4" rx="1"></rect>
+                    </svg>
+                </button>
+                <button id="btn-notif-header" title="Notificações" class="header-btn">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+                    <span id="badge-notificacao" style="position: absolute; top: 2px; right: 2px; width: 8px; height: 8px; background: #F58220; border-radius: 50%; display: none;"></span>
+                </button>
+                <button id="btn-colab-header" title="Chat Lateral e Chamada P2P" class="header-btn">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                </button>
+            </div>
+        </header>
+
+        <div id="stage-container">
+            <div id="stage-resizer" class="stage-resizer" title="Arraste para redimensionar a altura do Stage"></div>
+        </div>
+        <div id="chat-wrapper" class="chat-wrapper">
+            <div id="chat"><div id="sem-conversa-msg"></div></div>
+            <!-- PAINEL FLUTUANTE DE ROLAGEM DO CHAT (SUBIR/DESCER) -->
+            <div id="chat-float-nav" class="chat-float-nav" style="display: none;">
+                <button id="btn-scroll-top" class="btn-float-nav" title="Subir para o topo do chat">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"></polyline></svg>
+                </button>
+                <button id="btn-scroll-bottom" class="btn-float-nav" title="Ir para o final do chat">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </button>
+            </div>
+        </div>
+        
+        <input type="file" id="safari-folder-input" webkitdirectory style="display:none">
+        
+        <div id="input-container" style="flex-direction: column; align-items: stretch; gap: 0;">
+            <!-- SUB-ABAS DE MODO DE CHAT (RESEARCH vs AGENT) -->
+            <div id="ai-mode-selector" class="ai-mode-pills-container" style="display: flex; align-items: center; gap: 8px;">
+                <button id="pill-mode-research" class="ai-mode-pill active" title="Pesquisa rápida, tirar dúvidas e explicações diretas de Unity/C#">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                    <span>Research</span>
+                </button>
+                <button id="pill-mode-agent" class="ai-mode-pill" title="Agente Autônomo Antigravity DeepMind: Refatoração, Docs/ Read-Only e manipulação de arquivos Unity">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                    <span>Agent</span>
+                </button>
+                <span id="pill-tokens-disponiveis" class="pill-tokens-disponiveis" title="Tokens disponíveis na cota da sua Google API Key"></span>
+            </div>
+
+            <!-- BARRA DE CONEXÃO DE PASTA DO PROJETO UNITY (EXIBIDA NO MODO AGENT) -->
+            <div id="unity-folder-bar" class="unity-folder-bar" style="display: none;">
+                <div style="display: flex; align-items: center; gap: 8px; font-size: 0.8rem; color: #c9d1d9;">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--brand-color, #F58220)" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+                    <span id="unity-folder-status" style="font-weight: 500;">Conecte a pasta Assets do Unity aqui!</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <button id="btn-instalar-bridge" class="btn-conectar-pasta" disabled title="Injetar o script AntigravityBridge.cs na pasta Assets/Editor/ do projeto Unity">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                        <span id="btn-instalar-bridge-text">Alive Bridge</span>
+                    </button>
+                    <button id="btn-conectar-pasta-unity" class="btn-conectar-pasta" title="Selecionar diretório local do projeto Unity (Assets/)">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+                        <span>Conectar Pasta</span>
+                    </button>
+                </div>
+            </div>
+
+            <div id="reply-preview-container" style="display: none; padding: 12px 24px; background: rgba(245, 130, 32, 0.08); border: 1px solid rgba(245, 130, 32, 0.3); border-bottom: none; border-radius: 16px 16px 0 0; position: relative; align-items: center; border-left: 3px solid #F58220; margin-bottom: -1px; z-index: 1;">
+                <div style="flex: 1; font-size: 0.85rem; color: #c9d1d9; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; display: flex; align-items: center; gap: 8px;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F58220" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"></polyline><path d="M20 20v-7a4 4 0 0 0-4-4H4"></path></svg>
+                    <span style="color: #F58220; font-weight: 600;">Respondendo ComboBoy:</span> 
+                    <span id="reply-preview-text" style="opacity: 0.8;"></span>
+                </div>
+                <button id="btn-cancelar-reply" style="position: absolute; top: 10px; right: 10px; background: transparent; color: #8b949e; border: none; cursor: pointer; padding: 4px; display: flex; align-items: center; justify-content: center; transition: 0.2s;">✕</button>
+            </div>
+
+            <div id="slash-tag-preview-container" style="display: none; padding: 8px 16px; background: rgba(13, 17, 23, 0.6); border: 1px solid rgba(255, 255, 255, 0.1); border-bottom: none; border-radius: 12px 12px 0 0; align-items: center; gap: 8px; z-index: 3;">
+                <span id="slash-command-tag-box" class="slash-command-tag">
+                    <span id="slash-tag-label">/controller</span>
+                    <button type="button" id="btn-remover-slash-tag" title="Remover comando">✕</button>
+                </span>
+            </div>
+
+            <div id="anexo-preview-container" style="display: none; padding: 12px 24px; background: rgba(13, 17, 23, 0.6); border: 1px solid rgba(255, 255, 255, 0.1); border-bottom: none; border-radius: 16px 16px 0 0; position: relative; align-items: center; z-index: 2;">
+                <div style="position: relative; display: inline-block;">
+                    <img id="image-preview" src="" style="max-height: 80px; border-radius: 8px; border: 2px solid #F58220; box-shadow: 0 4px 10px rgba(0,0,0,0.3); display: none;">
+                    <div id="file-preview" style="display: none; background: rgba(255,255,255,0.05); padding: 10px 14px; border-radius: 8px; border: 1px solid #F58220; color: #e6edf3; font-size: 0.85rem; align-items: center; gap: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.3);">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F58220" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><polyline points="13 2 13 9 20 9"></polyline></svg>
+                        <span id="file-name" style="font-weight: 500;">script.cs</span>
+                    </div>
+                    <button id="btn-remover-anexo" style="position: absolute; top: -8px; right: -8px; background: #da3633; color: white; border: none; border-radius: 50%; width: 22px; height: 22px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; box-shadow: 0 2px 5px rgba(0,0,0,0.5);">✕</button>
+                </div>
+            </div>
+
+            <!-- POPUP FLUTUANTE DE SLASH COMMANDS DO AGENTE -->
+            <div id="slash-commands-menu" class="slash-commands-menu" style="display: none;">
+                <div class="slash-category">Arquitetura & Código</div>
+                <div class="slash-item" data-cmd="/adicionar "><strong>/adicionar</strong> — Criar novos scripts ou arquivos no Assets/</div>
+                <div class="slash-item" data-cmd="/apagar "><strong>/apagar</strong> — Deletar scripts ou pastas obsoletas</div>
+                <div class="slash-item" data-cmd="/refaturar "><strong>/refaturar</strong> — Refatoração multiarquivo e dependências</div>
+                <div class="slash-item" data-cmd="/migrar-unity6 "><strong>/migrar-unity6</strong> — Atualizar APIs legadas para InputSystem e Awaitable</div>
+                
+                <div class="slash-category">Gameplay & Mecânicas</div>
+                <div class="slash-item" data-cmd="/controller "><strong>/controller</strong> — Criar State Machine FSM de Movimento e Combate</div>
+                <div class="slash-item" data-cmd="/ia-inimigo "><strong>/ia-inimigo</strong> — Criar IA para Inimigos e Chefes (Patrulha, Perseguição, FSM)</div>
+                <div class="slash-item" data-cmd="/pooling "><strong>/pooling</strong> — Object Pooling de alta performance (UnityEngine.Pool)</div>
+
+                <div class="slash-category">Sistemas de Jogo</div>
+                <div class="slash-item" data-cmd="/database "><strong>/database</strong> — Criar ScriptableObjects e Bancos de Dados em .asset/.json</div>
+                <div class="slash-item" data-cmd="/save "><strong>/save</strong> — Criar Sistema de Save/Load Criptografado</div>
+                <div class="slash-item" data-cmd="/audio "><strong>/audio</strong> — Gerenciador de Áudio SFX/BGM com Fader e Pooling</div>
+                <div class="slash-item" data-cmd="/input "><strong>/input</strong> — Configurar New Input System com Rebinding Dinâmico</div>
+                <div class="slash-item" data-cmd="/ui-toolkit "><strong>/ui-toolkit</strong> — Criar controlador C# e UI Toolkit / uGUI</div>
+
+                <div class="slash-category">Qualidade & Diagnóstico</div>
+                <div class="slash-item" data-cmd="/corrigir-erro "><strong>/corrigir-erro</strong> — Diagnóstico de Stack Trace do Console e Patch</div>
+                <div class="slash-item" data-cmd="/testes "><strong>/testes</strong> — Criar suíte de testes unitários NUnit</div>
+            </div>
+
+            <div class="input-wrapper" id="main-input-wrapper">
+                <input type="file" id="input-anexo" accept="image/png, image/jpeg, image/webp, .cs, .txt, .js, .json" style="display: none;">
+                <button id="btn-anexo" class="btn-acao-moderno" style="background: transparent; color: #8b949e;" title="Anexar Imagem ou Arquivo de Código">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path></svg>
+                </button>
+                <button id="btn-slash-commands" type="button" class="btn-acao-moderno btn-slash-commands" title="Comandos Rápidos do Agente (/)" style="background: transparent; color: var(--brand-color, #F58220); font-weight: bold; font-size: 1.15rem; width: 36px; height: 36px; border: none; border-radius: 8px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: 0.2s;">/</button>
+                <textarea id="mensagem" rows="1" placeholder="Pergunte, digite / para comandos ou arraste um arquivo..."></textarea>
+                <button id="btn-acao" class="btn-acao-moderno enviar" disabled>
+                    <svg id="icon-send" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                    <svg id="icon-stop" style="display: none;" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2" ry="2"></rect></svg>
+                </button>
+            </div>
+            <div style="text-align: center; font-size: 0.75rem; color: #8b949e; margin-top: 8px; font-weight: 500; letter-spacing: 0.3px;">
+                O ComboBoy ainda é um menino, tenha paciência.
+            </div>
+        </div>
+    </main>
+    
+    <aside id="sidebar-right">
+        <div id="sidebar-right-resizer" class="sidebar-right-resizer" title="Arraste para redimensionar a largura do Chat de Equipe"></div>
+            <div style="padding: 15px; border-bottom: 1px solid rgba(255,255,255,0.05); display: flex; justify-content: space-between; align-items: center;">
+                <h3 style="margin: 0; font-size: 1.1rem; color: #F58220;">Colaboração</h3>
+            </div>
+            
+            <div class="call-controls">
+                <button id="btn-call-join" class="call-btn" title="Entrar na Chamada">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+                </button>
+                <button id="btn-call-mic" class="call-btn" title="Mutar Microfone" disabled>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>
+                </button>
+                <button id="btn-call-cam" class="call-btn" title="Ligar Câmera" disabled>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 7l-7 5 7 5V7z"></path><rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect></svg>
+                </button>
+                <button id="btn-call-screen" class="call-btn" title="Compartilhar Tela" disabled>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+                </button>
+                <button id="btn-call-settings" class="call-btn" title="Dispositivos">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                </button>
+            </div>
+
+            <div id="active-call-users" style="padding: 15px; border-bottom: 1px solid rgba(255,255,255,0.05); display: none; gap: 10px; flex-wrap: wrap; justify-content: center;"></div>
+            <div id="chat-lateral-msgs"></div>
+
+            <div id="input-lateral-container" style="position: relative;">
+                <div class="input-wrapper-lateral">
+                    <button id="btn-chat-scope" class="btn-chat-scope" title="Enviando para: Sala Atual">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                    </button>
+                    <div id="input-lateral" class="input-lateral-editable" contenteditable="true" data-placeholder="Mensagem da equipe..."></div>
+                    <button id="btn-send-lateral" class="btn-send-lateral" title="Enviar Mensagem">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </aside>
+            
+    <div id="context-menu"></div>
+    <div id="profile-menu">
+        <div id="menu-btn-meuperfil" class="context-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>Meu Perfil</div>
+        <hr style="margin:5px 0; border-color:rgba(255,255,255,0.05);">
+        <div id="menu-btn-sair" class="context-item danger"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>Sair da Conta</div>
+    </div>
+    <div id="historico-menu">
+        <div style="font-weight: 600; font-size: 0.9rem; margin-bottom: 8px; color: #F58220; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 4px;">Histórico de Perguntas</div>
+        <div id="lista-historico-popup" style="max-height: 350px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px;"><div style="color: #8b949e; font-size: 0.85rem; text-align: center; padding: 10px;">Nenhuma pergunta nesta conversa.</div></div>
+    </div>
+    <div id="notifications-menu">
+        <div style="font-weight: 600; font-size: 0.9rem; margin-bottom: 8px; color: #F58220; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 4px;">Notificações</div>
+        <div id="lista-notificacoes-popup" style="max-height: 250px; overflow-y: auto;"><div style="color: #8b949e; font-size: 0.85rem; text-align: center; padding: 10px;">Nenhuma notificação.</div></div>
+    </div>
+
+    <!-- MENU DE SERVIÇOS COMBOGÓ (GRID APPS) -->
+    <div id="services-menu" style="display: none; position: absolute; z-index: 100005; width: 280px; background: rgba(22, 27, 34, 0.95); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); padding: 12px;">
+        <div style="font-weight: 600; font-size: 0.85rem; color: var(--brand-color, #F58220); border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 6px; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between;">
+            <span>Serviços Combogó</span>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;">
+            <a href="ComboDrive/combodrive.html" target="_blank" class="service-grid-card" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 14px 10px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); border-radius: 10px; text-decoration: none; color: #e6edf3; transition: all 0.2s; cursor: pointer;">
+                <div style="width: 38px; height: 38px; border-radius: 10px; background: var(--brand-color, #F58220); display: flex; align-items: center; justify-content: center; color: #ffffff; box-shadow: 0 0 12px var(--brand-glow, rgba(243, 114, 27, 0.35));">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="#ffffff" stroke="#ffffff" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path>
+                    </svg>
+                </div>
+                <div style="text-align: center;">
+                    <div style="font-size: 0.82rem; font-weight: 800; letter-spacing: 0.02em; text-transform: uppercase;">
+                        <span style="color: var(--brand-color, #F58220); font-style: italic; font-weight: 900;">COMBO</span><span>DRIVE</span>
+                    </div>
+                    <div style="font-size: 0.65rem; color: #8b949e; margin-top: 2px;">Nuvem de Arquivos</div>
+                </div>
+            </a>
+            <div class="service-grid-card disabled" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 14px 10px; background: rgba(255,255,255,0.01); border: 1px solid rgba(255,255,255,0.03); border-radius: 10px; opacity: 0.55; cursor: not-allowed;">
+                <div style="width: 38px; height: 38px; border-radius: 10px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); display: flex; align-items: center; justify-content: center; color: #8b949e;">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M2 12h5l2 8 4-16 2 8h7"></path>
+                    </svg>
+                </div>
+                <div style="text-align: center;">
+                    <div style="font-size: 0.82rem; font-weight: 500; color: #8b949e;">Em Breve</div>
+                    <div style="font-size: 0.65rem; color: #6e7681; margin-top: 2px;">ComboAgile</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MENU DE CONFIGURAÇÕES REORGANIZADO E COMPACTO -->
+    <div id="config-menu">
+        <div style="font-weight: 600; font-size: 0.75rem; color: #8b949e; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; padding-left: 4px;">Configurações</div>
+        
+        <div id="menu-btn-ajuda" class="context-item" style="padding: 8px 12px; margin-bottom: 6px; background: rgba(255,255,255,0.04); border-radius: 8px;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+            <span>Guia / Ajuda</span>
+        </div>
+
+        <div id="menu-btn-personalizar" class="context-item" style="padding: 8px 12px; background: rgba(255,255,255,0.04); border-radius: 8px;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line><line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line></svg>
+            <span>Personalizar Experiência</span>
+            <span id="icon-chevron-personalizar" style="margin-left: auto; transition: 0.2s; font-size: 0.75rem;">▼</span>
+        </div>
+
+        <div id="accordion-personalizar" style="display: none; flex-direction: column; gap: 12px; padding: 12px 10px; background: rgba(0,0,0,0.25); border-radius: 8px; margin-top: 6px;">
+            <div style="font-weight: 600; font-size: 0.7rem; color: var(--brand-color, #F58220); text-transform: uppercase; letter-spacing: 0.5px;">Visual & Tema</div>
+            <div>
+                <div style="color: #c9d1d9; font-size: 0.8rem; margin-bottom: 6px;">Tema do Sistema</div>
+                <div style="display: flex; align-items: center; justify-content: space-between; background: rgba(255,255,255,0.05); padding: 4px 6px; border-radius: 6px;">
+                    <button id="btn-theme-prev" class="btn-arrow" style="width: 24px; height: 24px;">&lt;</button>
+                    <span id="label-theme-name" style="color: var(--brand-color, #F58220); font-weight: 600; font-size: 0.78rem; text-align: center; flex: 1;">ComboBoy - Default</span>
+                    <button id="btn-theme-next" class="btn-arrow" style="width: 24px; height: 24px;">&gt;</button>
+                </div>
+            </div>
+            <div>
+                <div style="color: #c9d1d9; font-size: 0.8rem; margin-bottom: 6px;">Fonte do Chat</div>
+                <div style="display: flex; gap: 10px; align-items: center; justify-content: center; background: rgba(255,255,255,0.05); border-radius: 6px; padding: 4px;">
+                    <button id="btn-font-chat-dec" class="btn-arrow" style="width: 24px; height: 24px;">-</button>
+                    <span id="label-chat-fs" style="color: white; width: 36px; text-align: center; font-size: 0.8rem;">0.95</span>
+                    <button id="btn-font-chat-inc" class="btn-arrow" style="width: 24px; height: 24px;">+</button>
+                </div>
+            </div>
+            <div>
+                <div style="color: #c9d1d9; font-size: 0.8rem; margin-bottom: 6px;">Fonte do Código</div>
+                <div style="display: flex; gap: 10px; align-items: center; justify-content: center; background: rgba(255,255,255,0.05); border-radius: 6px; padding: 4px;">
+                    <button id="btn-font-code-dec" class="btn-arrow" style="width: 24px; height: 24px;">-</button>
+                    <span id="label-code-fs" style="color: white; width: 36px; text-align: center; font-size: 0.8rem;">1.05</span>
+                    <button id="btn-font-code-inc" class="btn-arrow" style="width: 24px; height: 24px;">+</button>
+                </div>
+            </div>
+            <div style="font-weight: 600; font-size: 0.7rem; color: var(--brand-color, #F58220); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 4px;">Inteligência Artificial</div>
+            <div>
+                <div style="color: #c9d1d9; font-size: 0.8rem; margin-bottom: 6px;">Tamanho das Respostas</div>
+                <div style="display: flex; align-items: center; justify-content: space-between; background: rgba(255,255,255,0.05); padding: 4px 6px; border-radius: 6px;">
+                    <button id="btn-resp-prev" class="btn-arrow" style="width: 24px; height: 24px;">&lt;</button>
+                    <span id="label-resp-size" style="font-size: 0.8rem; color: white;">Detalhadas</span>
+                    <button id="btn-resp-next" class="btn-arrow" style="width: 24px; height: 24px;" disabled>&gt;</button>
+                </div>
+            </div>
+            <hr style="border-color: rgba(255,255,255,0.05); margin: 2px 0;">
+            <div style="font-weight: 600; font-size: 0.7rem; color: var(--brand-color, #F58220); text-transform: uppercase; letter-spacing: 0.5px;">Exportação & Desempenho</div>
+            <div class="config-item" style="font-size: 0.8rem;"><span>Perguntar onde salvar arquivos</span><label class="switch"><input type="checkbox" id="toggle-ask-save"><span class="slider"></span></label></div>
+            <div class="config-item" style="font-size: 0.8rem; flex-direction: column; gap: 4px; align-items: flex-start; margin-top: 4px;">
+                <div style="display: flex; align-items: center; justify-content: space-between; width: 100%;">
+                    <span style="color: #c9d1d9;">Código no Planejamento</span>
+                    <label class="switch"><input type="checkbox" id="toggle-codigo-planejamento"><span class="slider"></span></label>
+                </div>
+                <small style="color: #8b949e; font-size: 0.68rem; line-height: 1.2;">Off: O Agente envia o plano e gera os códigos ao clicar em Macetar (Economiza até 85% de tokens).</small>
+            </div>
+            <div class="config-item" style="font-size: 0.8rem; margin-top: 4px;">
+                <span>Exibir estatísticas de tokens</span>
+                <label class="switch"><input type="checkbox" id="toggle-exibir-tokens"><span class="slider"></span></label>
+            </div>
+        </div>
+
+        <div class="pref-section" style="margin-top: 6px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
+                <span style="font-size: 0.78rem; font-weight: 600; color: var(--brand-color, #F58220);">🧠 Second Brain (.md)</span>
+                <span id="status-second-brain" style="font-size: 0.7rem; color: #8b949e;">Memória local ativa</span>
+            </div>
+            <div style="display: flex; gap: 6px;">
+                <button id="btn-brain-pasta" type="button" style="flex: 1; padding: 6px 8px; font-size: 0.74rem; border-radius: 6px; border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.04); color: #e6edf3; cursor: pointer;">Pasta local</button>
+                <button id="btn-brain-exportar" type="button" style="flex: 1; padding: 6px 8px; font-size: 0.74rem; border-radius: 6px; border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.04); color: #e6edf3; cursor: pointer;">Exportar .md</button>
+            </div>
+        </div>
+
+        <div id="btn-menu-apikey" class="context-item" style="margin-top: 6px; display: none; padding: 8px 12px; background: rgba(255,255,255,0.04); border-radius: 8px; color: var(--brand-color, #F58220); font-weight: 500;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"></path></svg>
+            <span>Inserir API Key</span>
+        </div>
+    </div>
+
+    <!-- MODAIS RESTANTES -->
+    <div class="modal-overlay" id="modal-perfil">
+        <div class="modal-content" style="width: 500px; max-width: 95%;">
+            <button id="btn-fechar-perfil" class="btn-fechar-modal"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+            <h3 style="display:flex; align-items:center; gap:10px;"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F58220" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>Meu Perfil</h3>
+            
+            <div style="text-align: left; margin-bottom: 5px; font-size: 0.85rem; color: #c9d1d9;">Nome de Exibição:</div>
+            <input type="text" id="input-perfil-nome" placeholder="Seu Nome" style="margin-bottom: 15px;">
+            
+            <div style="text-align: left; margin-bottom: 5px; font-size: 0.85rem; color: #c9d1d9;">Profissão / Cargo atual:</div>
+            <input type="text" id="input-perfil-profissao" placeholder="Ex: Desenvolvedor Indie" style="margin-bottom: 15px;">
+            
+            <div style="text-align: left; margin-bottom: 5px; font-size: 0.85rem; color: #c9d1d9;">Tipo de Acesso / Permissão:</div>
+            <div style="display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; margin-bottom: 15px;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <span id="badge-perfil-role" style="font-size: 0.75rem; font-weight: 700; padding: 3px 8px; border-radius: 4px; background: rgba(245, 130, 32, 0.2); color: #F58220; border: 1px solid rgba(245, 130, 32, 0.4); text-transform: uppercase;">Aluno</span>
+                    <span id="desc-perfil-role" style="font-size: 0.78rem; color: #8b949e;">Acesso padrão ao ComboBoy</span>
+                </div>
+            </div>
+
+            <div style="text-align: left; margin-bottom: 5px; font-size: 0.85rem; color: #c9d1d9;">Nível de Conhecimento:</div>
+            <div class="level-container">
+                <div id="btn-nivel-chupetinha" class="level-btn">
+                    <span class="level-title">Chupetinha</span>
+                    <span class="level-desc">Não sei nada. Me explique tudo bem simples.</span>
+                </div>
+                <div id="btn-nivel-six_seven" class="level-btn">
+                    <span class="level-title">Six/Seven</span>
+                    <span class="level-desc">Sei + ou -. Conheço o básico e já fiz projetinhos.</span>
+                </div>
+                <div id="btn-nivel-nextagebb" class="level-btn">
+                    <span class="level-title">NextageBB</span>
+                    <span class="level-desc">Pro Player. Linguagem técnica, foco em projetos AAA.</span>
+                </div>
+            </div>
+
+            <div style="text-align: left; margin-bottom: 8px; font-size: 0.85rem; color: #c9d1d9;">Especialidades (Tags):</div>
+            <div id="container-tags" style="display: flex; flex-wrap: wrap; margin-bottom: 15px; gap: 2px;"></div>
+            
+            <!-- SEÇÃO RETRÁTIL SENSÍVEL -->
+            <details id="secao-perfil-sensivel" style="margin-bottom: 20px; border: 1px solid rgba(218, 54, 51, 0.25); border-radius: 8px; background: rgba(218, 54, 51, 0.04); text-align: left; overflow: hidden;">
+                <summary style="padding: 10px 12px; font-size: 0.85rem; font-weight: 600; color: #ff7b72; cursor: pointer; user-select: none; display: flex; align-items: center; justify-content: space-between;">
+                    <span style="display: flex; align-items: center; gap: 6px;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ff7b72" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                        Área Sensível (Zona de Perigo)
+                    </span>
+                    <span style="font-size: 0.75rem; color: #8b949e;">Clique para expandir</span>
+                </summary>
+                <div style="padding: 12px; border-top: 1px solid rgba(218, 54, 51, 0.15); background: rgba(0,0,0,0.15);">
+                    <p style="font-size: 0.78rem; color: #8b949e; margin: 0 0 10px 0; line-height: 1.4;">
+                        A exclusão da conta é permanente e irreversível. Todos os seus dados de perfil, credenciais e acessos serão removidos do Firebase.
+                    </p>
+                    <button type="button" id="btn-deletar-conta" style="background: rgba(218, 54, 51, 0.15); border: 1px solid #da3633; color: #ff7b72; padding: 8px 12px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; cursor: pointer; width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; transition: all 0.2s;">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                        Deletar Minha Conta Permanentemente
+                    </button>
+                </div>
+            </details>
+            
+            <div class="modal-acoes"><button id="btn-salvar-perfil" class="btn-confirmar" style="width: 100%;">Salvar Perfil</button></div>
+        </div>
+    </div>
+    
+    <div class="modal-overlay" id="modal-devices" style="z-index: 100000;">
+        <div class="modal-content" style="width: 440px; max-width: 90vw; max-height: 85vh; overflow-y: auto; overflow-x: hidden; padding: 22px 20px;">
+            <button id="btn-fechar-devices" class="btn-fechar-modal"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+            <h3 style="display:flex; align-items:center; gap:10px; margin-bottom: 15px;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--brand-color, #F58220)" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>Dispositivos de Áudio</h3>
+            
+            <div style="text-align: left; margin-bottom: 5px; font-size: 0.85rem; color: #c9d1d9;">Microfone (Entrada):</div>
+            <select id="select-mic" class="device-select" style="margin-bottom: 8px;"></select>
+            
+            <div class="mic-meter-wrapper" style="margin-bottom: 15px; text-align: left;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; font-size: 0.75rem; color: #8b949e;">
+                    <span>Teste do Microfone:</span>
+                    <span id="mic-level-value" style="font-family: monospace; font-weight: bold; color: #2ea043;">0%</span>
+                </div>
+                <div style="width: 100%; height: 8px; background: rgba(0, 0, 0, 0.4); border-radius: 4px; overflow: hidden; position: relative; border: 1px solid rgba(255,255,255,0.08);">
+                    <div id="mic-meter-bar" style="width: 0%; height: 100%; background: linear-gradient(90deg, #2ea043 0%, var(--brand-color, #f58220) 75%, #da3633 100%); transition: width 0.05s ease-out; border-radius: 4px;"></div>
+                </div>
+            </div>
+            
+            <div style="text-align: left; margin-bottom: 5px; font-size: 0.85rem; color: #c9d1d9;">Alto-falante (Saída):</div>
+            <select id="select-speaker" class="device-select" style="margin-bottom: 15px;"></select>
+
+            <div style="text-align: left; margin-bottom: 5px; font-size: 0.85rem; color: #c9d1d9;">Câmera (Webcam):</div>
+            <select id="select-camera" class="device-select" style="margin-bottom: 8px;"></select>
+            
+            <div id="camera-preview-container" style="width: 100%; aspect-ratio: 16 / 9; height: auto; max-height: 200px; background: rgba(0,0,0,0.6); border-radius: 10px; border: 1px solid rgba(255,255,255,0.1); margin-bottom: 14px; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center;">
+                <video id="camera-preview-video" autoplay muted playsinline style="width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); border-radius: 10px;"></video>
+                <span id="camera-preview-placeholder" style="position: absolute; color: #8b949e; font-size: 0.75rem; pointer-events: none;">Sem pré-visualização de vídeo</span>
+            </div>
+
+            <div style="text-align: left; margin-bottom: 5px; font-size: 0.85rem; color: #c9d1d9;">Qualidade e FPS da Câmera:</div>
+            <select id="select-camera-quality" class="device-select" style="margin-bottom: 15px;">
+                <option value="720p_30">HD (720p - 30 FPS)</option>
+                <option value="720p_60">HD (720p - 60 FPS)</option>
+                <option value="1080p_30">Full HD (1080p - 30 FPS)</option>
+                <option value="1080p_60">Full HD (1080p - 60 FPS)</option>
+            </select>
+            
+            <div style="text-align: left; margin-bottom: 5px; font-size: 0.85rem; color: #c9d1d9;">Qualidade da Transmissão de Tela:</div>
+            <select id="select-video-quality" class="device-select" style="margin-bottom: 15px;">
+                <option value="1080p">Full HD (1080p - 60 FPS Max)</option>
+                <option value="720p">HD (720p - 30 FPS Max)</option>
+            </select>
+            
+            <div style="font-weight: 600; font-size: 0.75rem; color: #F58220; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 5px;">Ajustes Avançados</div>
+            
+            <div class="config-item" style="margin-bottom: 10px;">
+                <span title="Filtra ruídos de fundo usando IA nativa do navegador">Supressor de Ruído (IA Nativa)</span>
+                <label class="switch"><input type="checkbox" id="check-noise-supp"><span class="slider"></span></label>
+            </div>
+            <div class="config-item" style="margin-bottom: 10px;">
+                <span title="Nivela e aumenta automaticamente o volume da sua voz">Voice Boost (AGC)</span>
+                <label class="switch"><input type="checkbox" id="check-auto-gain"><span class="slider"></span></label>
+            </div>
+            
+            <div id="wrapper-voice-boost" style="display: none; margin-bottom: 15px; padding: 10px 12px; background: rgba(245, 130, 32, 0.08); border-radius: 8px; border: 1px solid rgba(245, 130, 32, 0.2);">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 0.8rem; color: #c9d1d9;">
+                    <span>Multiplicador de Ganho (Boost):</span>
+                    <span id="voice-boost-val" style="font-family: monospace; font-weight: bold; color: #F58220;">1.5x</span>
+                </div>
+                <input type="range" id="slider-voice-boost" min="1" max="3" step="0.1" value="1.5" style="width: 100%; accent-color: #F58220; cursor: pointer;">
+            </div>
+            <div class="config-item" style="margin-bottom: 10px;">
+                <span title="Evita que o microfone capte o som do seu alto-falante">Cancelamento de Eco</span>
+                <label class="switch"><input type="checkbox" id="check-echo-cancel"><span class="slider"></span></label>
+            </div>
+            <div class="config-item" style="margin-bottom: 10px;">
+                <span title="Mixar som do computador ao compartilhar a tela">Áudio do Sistema na Tela</span>
+                <label class="switch"><input type="checkbox" id="check-screen-audio"><span class="slider"></span></label>
+            </div>
+            <div class="config-item" style="margin-bottom: 20px;">
+                <span title="Exibe sigla HD/FHD e FPS discretos na transmissão de tela">Estatísticas para Nerds</span>
+                <label class="switch"><input type="checkbox" id="check-stats-nerds"><span class="slider"></span></label>
+            </div>
+
+            <div class="modal-acoes"><button id="btn-cancelar-devices" class="btn-cancelar">Cancelar</button><button id="btn-salvar-devices" class="btn-confirmar">Salvar Ajustes</button></div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modal-projeto"><div class="modal-content" style="width: 400px;"><button id="btn-fechar-projeto" class="btn-fechar-modal"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button><h3>Novo Projeto</h3><div style="text-align: left; margin-bottom: 5px; font-size: 0.85rem; color: #c9d1d9;">Nome do Projeto:</div><input type="text" id="input-nome-projeto" placeholder="Ex: Jogo RPG 2D" style="margin-bottom: 15px;"><div style="text-align: left; margin-bottom: 5px; font-size: 0.85rem; color: #c9d1d9;">Motor Gráfico (Engine):</div><div class="engine-tabs-container"><button class="engine-pill active">Unity</button><button class="engine-pill disabled" title="Em breve">Unreal</button><button class="engine-pill disabled" title="Em breve">Godot</button></div><div style="text-align: left; margin-bottom: 5px; font-size: 0.85rem; color: #c9d1d9;">Gênero do Jogo:</div><input type="text" id="input-genero-projeto" placeholder="Ex: Plataforma, FPS..." style="margin-bottom: 15px;"><div style="text-align: left; margin-bottom: 5px; font-size: 0.85rem; color: #c9d1d9;">Descrição (Opcional):</div><textarea id="input-desc-projeto" placeholder="Breve descrição..." rows="3" style="width: 100%; padding: 14px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.1); background: rgba(0,0,0,0.2); color: white; margin-bottom: 24px; box-sizing: border-box; outline: none; font-family: 'Space Grotesk', sans-serif; resize: none;"></textarea><div class="modal-acoes"><button id="btn-cancelar-projeto" class="btn-cancelar">Cancelar</button><button id="btn-salvar-projeto" class="btn-confirmar">Criar Projeto</button></div></div></div>
+
+    <div class="modal-overlay" id="modal-compartilhar"><div class="modal-content" style="width: 450px;"><button id="btn-fechar-compartilhar" class="btn-fechar-modal"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button><h3 style="display:flex; align-items:center; gap:10px;">Gerenciar Colab</h3><div style="text-align: left; margin-bottom: 8px; font-size: 0.85rem; color: #c9d1d9;">Adicionar novo colaborador:</div><div style="display: flex; gap: 8px; margin-bottom: 20px;"><input type="email" id="input-email-convite" placeholder="amigo@email.com" style="margin-bottom: 0; flex: 1;"><button id="btn-convidar-compartilhar" class="btn-confirmar" style="white-space: nowrap;">Convidar</button></div><div style="text-align: left; margin-bottom: 8px; font-size: 0.85rem; color: #c9d1d9; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 15px;">Colaboradores Atuais:</div><div id="lista-colaboradores-atual" style="max-height: 180px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px;"></div></div></div>
+
+    <div class="modal-overlay" id="modal-renomear"><div class="modal-content"><button id="btn-fechar-renomear" class="btn-fechar-modal"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button><h3 id="titulo-modal-renomear">Renomear</h3><input type="text" id="input-nome-renomear"><div class="modal-acoes"><button id="btn-cancelar-renomear" class="btn-cancelar">Cancelar</button><button id="btn-salvar-renomear" class="btn-confirmar">Salvar</button></div></div></div>
+    
+    <div class="modal-overlay" id="modal-apikey"><div class="modal-content" style="width: 450px;"><button id="btn-fechar-apikey" class="btn-fechar-modal"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button><h3 style="display:flex; align-items:center; gap:10px;"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F58220" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg> Google API Key (Opcional)</h3><p style="color: #c9d1d9; font-size: 0.9rem; line-height: 1.5; margin-bottom: 20px; text-align: left;">Por padrão você utiliza o servidor global do <b>ComboBoy</b>, mas caso queira ter <b>respostas mais rápidas</b>, <b>evitar a fila</b> e ter limites exclusivos, conecte sua própria chave (Totalmente gratuito).</p><ol style="color: #8b949e; font-size: 0.85rem; padding-left: 20px; margin-bottom: 25px; line-height: 1.6; text-align: left;"><li>Acesse o <a href="https://aistudio.google.com/app/apikey" target="_blank" style="color: #F58220; text-decoration: none; font-weight: 600;">Google AI Studio</a>.</li><li>Clique no botão azul "Create API key".</li><li>Copie o código gerado e cole no campo abaixo:</li></ol><input type="password" id="input-api-key" placeholder="AIzaSy..." style="width: 100%; font-family: 'Fira Code', monospace; letter-spacing: 2px;"><div class="modal-acoes"><button id="btn-cancelar-apikey" class="btn-cancelar">Cancelar</button><button id="btn-salvar-apikey" class="btn-confirmar">Salvar Chave</button></div></div></div>
+    
+    <div class="modal-overlay" id="modal-apoio">
+        <div class="modal-content" style="width: 400px; text-align: center;">
+            <button id="btn-fechar-apoio" class="btn-fechar-modal"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+            <h3 style="color: #F58220; margin-bottom: 10px; line-height: 1.4; display: inline-block; padding-right: 15px;">Alimente os devs com um café ☕</h3>
+            <img src="assets/icons/pix.png" alt="QR Code PIX" style="width: 200px; height: 200px; border-radius: 12px; margin: 15px auto; display: block; background: white; padding: 10px;">
+            <p style="font-size: 0.75rem; color: #8b949e; margin-top: 10px;">Este é um QRCode de Pix, utilize seu app de banco para escanear.</p>
+            <div style="font-size: 0.85rem; color: #8b949e; line-height: 1.6; margin-top: 20px;">
+                Desenvolvido por <a href="https://www.linkedin.com/in/rennan-raffaele/" target="_blank" style="color: #F58220; text-decoration: none; font-weight: 600;">Rennan Raffaele</a><br>
+                Equipe <a href="https://combogounicap.vercel.app/" target="_blank" style="color: #F58220; text-decoration: none; font-weight: 600;">Combogó UNICAP</a>
+            </div>
+        </div>
+    </div>
+
+    <div id="mention-autocomplete-menu" class="mention-autocomplete-menu" style="display:none;"></div>
+    <div id="toast"><span id="toast-icon"></span><span id="toast-msg"></span></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

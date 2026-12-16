@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>COMBODRIVE</title>
+
+  <!-- Tailwind CSS & Fonts -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Alumni+Sans+SC:wght@600;700&display=swap" rel="stylesheet"/>
+
+  <!-- External Libraries -->
+  <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.6/purify.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+      }
+    }
+  </script>
+
+  <!-- ComboDrive Design System & Theme Engine -->
+  <link rel="stylesheet" href="css/combodrive.css"/>
+  <script src="js/theme.js"></script>
+</head>
+<body class="bg-background text-text-primary font-sans antialiased min-h-screen">
+
+  <!-- Raiz de Toasts & Aplicação SPA -->
+  <div id="toast-root" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2"></div>
+  <div id="app"></div>
+
+  <!-- ComboDrive Modular Application Scripts -->
+  <script src="js/state.js"></script>
+  <script src="js/server.js"></script>
+  <script src="js/previews.js"></script>
+  <script src="js/p2p.js"></script>
+  <script src="js/ui.js"></script>
+  <script type="module" src="js/firebase.js"></script>
+
+</body>
+</html>

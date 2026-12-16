@@ -1,0 +1,129 @@
+:root {
+  --brand-color: #F3721B;
+  --brand-rgb: 243, 114, 27;
+  --brand-hover: #ff8c3a;
+  --bg-dark: #0d1117;
+  --bg-surface: #131315;
+  --bg-surface2: #19191D;
+  --bg-surface3: #202025;
+}
+
+.material-symbols-outlined {
+  font-family: 'Material Symbols Outlined';
+  font-weight: normal;
+  font-style: normal;
+  font-size: 24px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  -webkit-font-feature-settings: 'liga';
+  -webkit-font-smoothing: antialiased;
+}
+
+.icon-fill {
+  font-variation-settings: 'FILL' 1;
+}
+
+.brand-logo {
+  font-family: 'Alumni Sans SC', sans-serif;
+  letter-spacing: .035em;
+  line-height: 1;
+}
+
+html, body {
+  background: var(--bg-dark, #0D0D0F);
+  color: #FFFFFF;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #2A2A30;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #3A3A42;
+}
+
+.ambient-glow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 120%;
+  height: 120%;
+  background: radial-gradient(circle, rgba(var(--brand-rgb, 255, 122, 0), 0.06) 0%, rgba(19, 19, 21, 0) 70%);
+  z-index: -1;
+  pointer-events: none;
+}
+
+.fade-in {
+  animation: fadeIn .18s ease-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.toast-in {
+  animation: toastIn .25s cubic-bezier(.2, .8, .2, 1);
+}
+
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.sidebar-link.active {
+  background: rgba(var(--brand-rgb, 255, 122, 0), 0.14);
+  color: #FFFFFF;
+}
+
+.sidebar-link.active .material-symbols-outlined {
+  color: var(--brand-color, #FF7A00);
+}
+
+input:focus, button:focus-visible {
+  outline: 2px solid var(--brand-color, #FF7A00);
+  outline-offset: 2px;
+}
+
+.skeleton {
+  background: linear-gradient(90deg, #19191D 25%, #202025 37%, #19191D 63%);
+  background-size: 400% 100%;
+  animation: sk 1.4s ease infinite;
+}
+
+@keyframes sk {
+  0% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0 50%;
+  }
+}

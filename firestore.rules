@@ -1,0 +1,181 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Função auxiliar: usuário autenticado
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Função auxiliar: é o dono do documento pelo UID
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Função auxiliar: verifica se o documento do usuário existe
+    function userDocExists() {
+      return isAuthenticated() && exists(/databases/$(database)/documents/usuarios/$(request.auth.uid));
+    }
+
+    // Função auxiliar: obtém os dados do usuário atual
+    function getUserData() {
+      return get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data;
+    }
+
+    // Função auxiliar: verifica se o usuário possui uma role específica (suporta array 'roles' ou string 'role')
+    function hasRole(r) {
+      return userDocExists() && (
+        ('roles' in getUserData() && getUserData().roles is list && r in getUserData().roles) ||
+        ('role' in getUserData() && getUserData().role == r)
+      );
+    }
+
+    // Função auxiliar: é Host (MacMini com acesso total)
+    function isHost() {
+      return hasRole('host');
+    }
+
+    // Função auxiliar: é administrador geral ou Host
+    function isAnyAdmin() {
+      return isHost() || hasRole('adm') || hasRole('admAmana');
+    }
+
+    // Permissão no tenant Combogó (Host, Adm Combogó ou membro Combogó)
+    function canAccessCombogo() {
+      return isHost() || hasRole('adm') || hasRole('combogo');
+    }
+
+    // Permissão no tenant Amana (Host, Adm Amana ou membro Amana)
+    function canAccessAmana() {
+      return isHost() || hasRole('admAmana') || hasRole('amana');
+    }
+
+    // Permissão no ComboDrive (apenas roles autorizadas, sem aluno)
+    function canAccessComboDrive() {
+      return isHost() || hasRole('adm') || hasRole('combogo') || hasRole('admAmana') || hasRole('amana');
+    }
+
+    // ========================================================
+    // 1. COLEÇÃO DE USUÁRIOS
+    // ========================================================
+    match /usuarios/{userId} {
+      allow read: if isAuthenticated();
+
+      // Criação inicial no cadastro: não permite definir roles privilegiadas
+      allow create: if isOwner(userId) && (
+        (!('role' in request.resource.data) || request.resource.data.role == 'aluno') &&
+        (!('roles' in request.resource.data) || request.resource.data.roles == ['aluno'])
+      );
+
+      // Atualização:
+      // 1. O próprio usuário pode atualizar apenas dados comuns (nome, foto, etc), NUNCA seu próprio cargo/role
+      // 2. Apenas Host ou Administrador (adm / admAmana) autenticados podem atualizar roles de usuários
+      allow update: if (
+        isOwner(userId) && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role', 'roles'])
+      ) || (
+        isHost() || hasRole('adm') || hasRole('admAmana')
+      );
+
+      allow delete: if isHost() || hasRole('adm');
+    }
+
+    // ========================================================
+    // 2. COLEÇÃO DE PROJETOS E CONVERSAS
+    // ========================================================
+    match /projetos/{projetoId} {
+      allow read: if isAuthenticated() && (
+        request.auth.token.email in resource.data.membros || isAnyAdmin()
+      );
+
+      allow create: if isAuthenticated() && (
+        request.auth.token.email in request.resource.data.membros
+      );
+
+      allow update: if isAuthenticated() && (
+        request.auth.token.email in resource.data.membros || isAnyAdmin()
+      );
+
+      allow delete: if isAuthenticated() && (
+        (resource.data.membros.size() > 0 && resource.data.membros[0] == request.auth.token.email) || isAnyAdmin()
+      );
+    }
+
+    // ========================================================
+    // 3. CONVITES E NOTIFICAÇÕES
+    // ========================================================
+    match /convites/{conviteId} {
+      allow read, update, delete: if isAuthenticated() && (
+        resource.data.destinatario == request.auth.token.email ||
+        resource.data.remetente == request.auth.token.email ||
+        isAnyAdmin()
+      );
+      allow create: if isAuthenticated();
+    }
+
+    match /notificacoes/{notifId} {
+      allow read, update, delete: if isAuthenticated() && (
+        resource.data.destinatario == request.auth.token.email || isAnyAdmin()
+      );
+      allow create: if isAuthenticated();
+    }
+
+    // ========================================================
+    // 4. COMBODRIVE (METADADOS DE ARQUIVOS, ESPAÇOS E HOST STATUS)
+    // ========================================================
+    match /combodrive_arquivos/{arquivoId} {
+      // Leitura permitida para membros do tenant OU para qualquer pessoa com link público de compartilhamento
+      allow read: if (resource.data.sharedFlag == true) ||
+        isHost() ||
+        (!('tenant' in resource.data) && canAccessCombogo()) ||
+        (resource.data.tenant == 'combogo' && canAccessCombogo()) ||
+        (resource.data.tenant == 'amana' && canAccessAmana());
+
+      // Criação/Upload vinculando ao tenant correto
+      allow create: if isHost() ||
+        (request.resource.data.tenant == 'combogo' && canAccessCombogo()) ||
+        (request.resource.data.tenant == 'amana' && canAccessAmana()) ||
+        (!('tenant' in request.resource.data) && canAccessCombogo());
+
+      // Atualização de metadados (renomear, mover para lixeira, favoritar, etc)
+      allow update: if isHost() ||
+        (resource.data.tenant == 'combogo' && canAccessCombogo()) ||
+        (resource.data.tenant == 'amana' && canAccessAmana()) ||
+        (!('tenant' in resource.data) && canAccessCombogo());
+
+      // Exclusão permitida para gestores, membros do tenant ou Host
+      allow delete: if isHost() ||
+        (resource.data.tenant == 'combogo' && canAccessCombogo()) ||
+        (resource.data.tenant == 'amana' && canAccessAmana()) ||
+        (!('tenant' in resource.data) && canAccessCombogo());
+    }
+
+    match /combodrive_espacos/{espacoId} {
+      allow read: if isHost() ||
+        (!('tenant' in resource.data) && canAccessCombogo()) ||
+        (resource.data.tenant == 'combogo' && canAccessCombogo()) ||
+        (resource.data.tenant == 'amana' && canAccessAmana());
+
+      allow create, update: if isHost() ||
+        (request.resource.data.tenant == 'combogo' && hasRole('adm')) ||
+        (request.resource.data.tenant == 'amana' && hasRole('admAmana')) ||
+        (!('tenant' in request.resource.data) && hasRole('adm'));
+
+      allow delete: if isHost() ||
+        ((resource.data.tenant == 'combogo' || !('tenant' in resource.data)) && hasRole('adm')) ||
+        (resource.data.tenant == 'amana' && hasRole('admAmana'));
+    }
+
+    match /combodrive_logs/{logId} {
+      allow read: if isAnyAdmin() || isHost();
+      allow create: if canAccessComboDrive();
+      allow delete: if isHost();
+    }
+
+    match /sistema/combodrive_host {
+      // Leitura permitida publicamente para conexões P2P de links de compartilhamento
+      allow read: if true;
+      // Apenas a conta Host pode atualizar o heartbeat e o PeerID
+      allow write: if isHost() || hasRole('adm');
+    }
+  }
+}

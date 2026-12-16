@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ComboDrive Server Manager</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --card-bg: rgba(22, 27, 34, 0.85);
+      --card-border: rgba(48, 54, 61, 0.7);
+      --text: #e6edf3;
+      --text-muted: #8b949e;
+      --brand: #2f81f7;
+      --brand-hover: #388bfd;
+      --success: #238636;
+      --success-glow: rgba(35, 134, 54, 0.4);
+      --danger: #da3633;
+      --danger-glow: rgba(218, 54, 51, 0.4);
+      --warning: #d29922;
+      --terminal-bg: #010409;
+      --terminal-border: #21262d;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Window Drag Header */
+    .titlebar {
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px 0 80px; /* Space for macOS traffic light buttons */
+      background: rgba(13, 17, 23, 0.95);
+      border-bottom: 1px solid var(--card-border);
+      -webkit-app-region: drag;
+    }
+
+    .title-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+    }
+
+    .title-logo svg {
+      width: 22px;
+      height: 22px;
+      fill: var(--brand);
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 20px;
+      background: rgba(218, 54, 51, 0.15);
+      color: #f85149;
+      border: 1px solid rgba(218, 54, 51, 0.3);
+      transition: all 0.3s ease;
+      -webkit-app-region: no-drag;
+    }
+
+    .status-badge.online {
+      background: rgba(35, 134, 54, 0.2);
+      color: #3fb950;
+      border-color: rgba(35, 134, 54, 0.4);
+      box-shadow: 0 0 12px var(--success-glow);
+    }
+
+    .status-badge.loading {
+      background: rgba(210, 153, 34, 0.2);
+      color: #d29922;
+      border-color: rgba(210, 153, 34, 0.4);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .status-badge.online .status-dot {
+      animation: pulse 1.8s infinite;
+    }
+
+    @keyframes pulse {
+      0% { opacity: 0.5; transform: scale(0.9); }
+      50% { opacity: 1; transform: scale(1.15); }
+      100% { opacity: 0.5; transform: scale(0.9); }
+    }
+
+    /* Main Container */
+    .container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 16px 20px;
+      gap: 14px;
+      overflow: hidden;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      backdrop-filter: blur(10px);
+    }
+
+    .card-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Path Rows */
+    .path-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .path-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .path-label {
+      width: 140px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .path-input {
+      flex: 1;
+      background: #090d13;
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      outline: none;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .path-input:focus {
+      border-color: var(--brand);
+    }
+
+    .btn {
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-secondary {
+      background: #21262d;
+      border-color: #30363d;
+      color: var(--text);
+    }
+
+    .btn-secondary:hover {
+      background: #30363d;
+      border-color: #8b949e;
+    }
+
+    .btn-primary {
+      background: var(--brand);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--brand-hover);
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #fff;
+      font-size: 14px;
+      padding: 10px 18px;
+      border-radius: 8px;
+      box-shadow: 0 0 15px var(--success-glow);
+    }
+
+    .btn-success:hover {
+      background: #2ea043;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+      font-size: 14px;
+      padding: 10px 18px;
+      border-radius: 8px;
+      box-shadow: 0 0 15px var(--danger-glow);
+    }
+
+    .btn-danger:hover {
+      background: #f85149;
+    }
+
+    /* Actions Grid */
+    .controls-grid {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .toggles-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .toggle-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      cursor: pointer;
+      color: var(--text);
+    }
+
+    .toggle-label input[type="checkbox"] {
+      cursor: pointer;
+      accent-color: var(--brand);
+      width: 14px;
+      height: 14px;
+    }
+
+    .action-buttons {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Connection Info Banner */
+    .connection-banner {
+      display: none;
+      background: rgba(47, 129, 247, 0.1);
+      border: 1px solid rgba(47, 129, 247, 0.3);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 12px;
+    }
+
+    .connection-banner.visible {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .conn-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .conn-label {
+      color: var(--text-muted);
+    }
+
+    .conn-val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-weight: 600;
+      color: #58a6ff;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    /* Terminal Section */
+    .terminal-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: var(--terminal-bg);
+      border: 1px solid var(--terminal-border);
+      border-radius: 8px;
+      overflow: hidden;
+      min-height: 180px;
+    }
+
+    .terminal-header {
+      background: #161b22;
+      padding: 6px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--terminal-border);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .terminal-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .terminal-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .terminal-btn:hover {
+      background: #21262d;
+      color: var(--text);
+    }
+
+    .terminal-body {
+      flex: 1;
+      padding: 10px 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11.5px;
+      line-height: 1.5;
+      overflow-y: auto;
+      user-select: text;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    .log-line {
+      margin-bottom: 2px;
+    }
+
+    .log-time {
+      color: #484f58;
+      margin-right: 6px;
+    }
+
+    .log-info { color: #58a6ff; }
+    .log-success { color: #3fb950; font-weight: 600; }
+    .log-warning { color: #d29922; }
+    .log-error { color: #f85149; font-weight: 600; }
+    .log-dim { color: #8b949e; }
+  </style>
+</head>
+<body>
+
+  <!-- Top Titlebar -->
+  <div class="titlebar">
+    <div class="title-logo">
+      <svg viewBox="0 0 24 24">
+        <path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM19 18H6c-2.21 0-4-1.79-4-4 0-2.05 1.53-3.76 3.56-3.97l1.07-.11.5-.95C8.08 7.14 9.94 6 12 6c2.62 0 4.88 1.86 5.39 4.43l.3 1.5 1.53.11c1.56.1 2.78 1.41 2.78 2.96 0 1.65-1.35 3-3 3z"/>
+      </svg>
+      ComboDrive Server Manager
+    </div>
+    <div id="statusBadge" class="status-badge">
+      <span class="status-dot"></span>
+      <span id="statusText">Servidor Desligado</span>
+    </div>
+  </div>
+
+  <!-- Main View -->
+  <div class="container">
+
+    <!-- Card 1: Configuração de Pastas -->
+    <div class="card">
+      <div class="card-title">Configuração de Pastas do Servidor</div>
+      
+      <div class="path-row">
+        <span class="path-label">📁 Pasta do Server:</span>
+        <input type="text" id="inputServerPath" class="path-input" readonly placeholder="Carregando...">
+        <button class="btn btn-secondary" onclick="callNative('selectServerFolder')">Selecionar...</button>
+      </div>
+
+      <div class="path-row">
+        <span class="path-label">💾 Armazenamento SSD:</span>
+        <input type="text" id="inputStoragePath" class="path-input" readonly placeholder="Carregando...">
+        <button class="btn btn-secondary" onclick="callNative('selectStorageFolder')">Selecionar...</button>
+      </div>
+    </div>
+
+    <!-- Card 2: Controles e Ações -->
+    <div class="card">
+      <div class="controls-grid">
+        <div class="toggles-list">
+          <label class="toggle-label">
+            <input type="checkbox" id="chkAutoCaffeinate" checked onchange="saveOptions()">
+            <span>🛡️ Modo 24/7 (Impedir repouso do Mac via Caffeinate)</span>
+          </label>
+          <label class="toggle-label">
+            <input type="checkbox" id="chkAutoTunnel" onchange="saveOptions()">
+            <span>🌐 Abrir Túnel HTTPS Seguro (Localtunnel para internet)</span>
+          </label>
+        </div>
+
+        <div class="action-buttons">
+          <button id="btnDependencies" class="btn btn-secondary" onclick="callNative('installDependencies')">
+            ⚡ Instalar / Verificar Node.js
+          </button>
+
+          <button id="btnToggleServer" class="btn btn-success" onclick="toggleServer()">
+            🚀 Ligar Servidor
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Connection Banner (quando ativo) -->
+    <div id="connBanner" class="connection-banner">
+      <div class="conn-item">
+        <span class="conn-label">Local:</span>
+        <span class="conn-val" onclick="openUrl('http://localhost:5050')">http://localhost:5050</span>
+      </div>
+      <div class="conn-item" id="boxLanIp" style="display:none;">
+        <span class="conn-label">Rede LAN:</span>
+        <span class="conn-val" id="valLanIp" onclick="openUrl(this.textContent)">-</span>
+      </div>
+      <div class="conn-item" id="boxTunnel" style="display:none;">
+        <span class="conn-label">Túnel HTTPS:</span>
+        <span class="conn-val" id="valTunnel" onclick="openUrl(this.textContent)">-</span>
+      </div>
+    </div>
+
+    <!-- Terminal de Logs em Tempo Real -->
+    <div class="terminal-container">
+      <div class="terminal-header">
+        <span>Terminal de Execução em Tempo Real</span>
+        <div class="terminal-actions">
+          <button class="terminal-btn" onclick="clearLogs()">🧹 Limpar</button>
+          <button class="terminal-btn" onclick="copyLogs()">📋 Copiar</button>
+        </div>
+      </div>
+      <div id="terminalBody" class="terminal-body"></div>
+    </div>
+
+  </div>
+
+  <script>
+    let isServerRunning = false;
+
+    // Bridge com o Swift Nativo
+    function callNative(action, payload = {}) {
+      if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.nativeApp) {
+        window.webkit.messageHandlers.nativeApp.postMessage({ action, ...payload });
+      } else {
+        console.log("[Web Native Call]", action, payload);
+      }
+    }
+
+    function toggleServer() {
+      const serverPath = document.getElementById('inputServerPath').value;
+      const storagePath = document.getElementById('inputStoragePath').value;
+      const enableTunnel = document.getElementById('chkAutoTunnel').checked;
+      const enableCaffeinate = document.getElementById('chkAutoCaffeinate').checked;
+
+      if (!isServerRunning) {
+        setServerState('loading');
+        callNative('startServer', { serverPath, storagePath, enableTunnel, enableCaffeinate });
+      } else {
+        setServerState('loading');
+        callNative('stopServer');
+      }
+    }
+
+    function setServerState(status, extra = {}) {
+      const badge = document.getElementById('statusBadge');
+      const text = document.getElementById('statusText');
+      const btn = document.getElementById('btnToggleServer');
+      const banner = document.getElementById('connBanner');
+
+      if (status === 'online') {
+        isServerRunning = true;
+        badge.className = 'status-badge online';
+        text.textContent = `Online na porta ${extra.port || 5050}`;
+        btn.className = 'btn btn-danger';
+        btn.textContent = '🛑 Desligar Servidor';
+        banner.className = 'connection-banner visible';
+
+        if (extra.lanIp) {
+          document.getElementById('boxLanIp').style.display = 'flex';
+          document.getElementById('valLanIp').textContent = `http://${extra.lanIp}:${extra.port || 5050}`;
+        }
+        if (extra.tunnelUrl) {
+          document.getElementById('boxTunnel').style.display = 'flex';
+          document.getElementById('valTunnel').textContent = extra.tunnelUrl;
+        }
+      } else if (status === 'loading') {
+        badge.className = 'status-badge loading';
+        text.textContent = 'Processando...';
+      } else {
+        isServerRunning = false;
+        badge.className = 'status-badge';
+        text.textContent = 'Servidor Desligado';
+        btn.className = 'btn btn-success';
+        btn.textContent = '🚀 Ligar Servidor';
+        banner.className = 'connection-banner';
+      }
+    }
+
+    // Manipulação de Logs no Terminal
+    function appendLog(text, type = 'dim') {
+      const terminal = document.getElementById('terminalBody');
+      const line = document.createElement('div');
+      line.className = 'log-line';
+
+      const time = new Date().toLocaleTimeString();
+      let colorClass = 'log-dim';
+      if (type === 'success' || text.includes('sucesso') || text.includes('ativo')) colorClass = 'log-success';
+      else if (type === 'error' || text.includes('Erro') || text.includes('falha') || text.includes('not found')) colorClass = 'log-error';
+      else if (type === 'warning' || text.includes('Aviso') || text.includes('Atenção')) colorClass = 'log-warning';
+      else if (type === 'info' || text.includes('🚀') || text.includes('http')) colorClass = 'log-info';
+
+      line.innerHTML = `<span class="log-time">[${time}]</span><span class="${colorClass}">${escapeHtml(text)}</span>`;
+      terminal.appendChild(line);
+      terminal.scrollTop = terminal.scrollHeight;
+    }
+
+    function clearLogs() {
+      document.getElementById('terminalBody').innerHTML = '';
+    }
+
+    function copyLogs() {
+      const text = document.getElementById('terminalBody').innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        appendLog('Logs copiados para a área de transferência.', 'info');
+      });
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function openUrl(url) {
+      callNative('openExternalUrl', { url });
+    }
+
+    function saveOptions() {
+      const enableTunnel = document.getElementById('chkAutoTunnel').checked;
+      const enableCaffeinate = document.getElementById('chkAutoCaffeinate').checked;
+      callNative('saveOptions', { enableTunnel, enableCaffeinate });
+    }
+
+    // Inicialização chamada pelo Swift ao carregar
+    window.initData = function(data) {
+      if (data.serverPath) document.getElementById('inputServerPath').value = data.serverPath;
+      if (data.storagePath) document.getElementById('inputStoragePath').value = data.storagePath;
+      if (data.enableTunnel !== undefined) document.getElementById('chkAutoTunnel').checked = data.enableTunnel;
+      if (data.enableCaffeinate !== undefined) document.getElementById('chkAutoCaffeinate').checked = data.enableCaffeinate;
+      appendLog("ComboDrive Server Manager pronto.", "info");
+    };
+
+    window.appendLog = appendLog;
+    window.setServerState = setServerState;
+  </script>
+</body>
+</html>
