@@ -174,14 +174,37 @@
                     <span>Agent</span>
                 </button>
                 <span style="width: 1px; height: 16px; background: rgba(255,255,255,0.12); margin: 0 2px;"></span>
-                <button id="pill-model-fast" class="ai-mode-pill" type="button" title="Modo Rápido: gemini-3.8-flash (respostas mais ágeis)">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
-                    <span>Rápido</span>
-                </button>
-                <button id="pill-model-smart" class="ai-mode-pill active" type="button" title="Modo Inteligente: gemini-4-hydrogen (low thinking)">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2" ry="2"></rect><rect x="9" y="9" width="6" height="6"></rect><line x1="9" y1="1" x2="9" y2="4"></line><line x1="15" y1="1" x2="15" y2="4"></line><line x1="9" y1="20" x2="9" y2="23"></line><line x1="15" y1="20" x2="15" y2="23"></line><line x1="20" y1="9" x2="23" y2="9"></line><line x1="20" y1="14" x2="23" y2="14"></line><line x1="1" y1="9" x2="4" y2="9"></line><line x1="1" y1="14" x2="4" y2="14"></line></svg>
-                    <span>Inteligente</span>
-                </button>
+                <div id="model-dropdown-wrapper" class="model-dropup-wrapper">
+                    <button id="btn-model-dropdown" class="ai-mode-pill model-dropup-trigger active" type="button" aria-haspopup="listbox" aria-expanded="false" title="Selecionar modo do modelo de IA">
+                        <span id="model-dropdown-icon" style="display: inline-flex; align-items: center;">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2" ry="2"></rect><rect x="9" y="9" width="6" height="6"></rect><line x1="9" y1="1" x2="9" y2="4"></line><line x1="15" y1="1" x2="15" y2="4"></line><line x1="9" y1="20" x2="9" y2="23"></line><line x1="15" y1="20" x2="15" y2="23"></line><line x1="20" y1="9" x2="23" y2="9"></line><line x1="20" y1="14" x2="23" y2="14"></line><line x1="1" y1="9" x2="4" y2="9"></line><line x1="1" y1="14" x2="4" y2="14"></line></svg>
+                        </span>
+                        <span id="model-dropdown-label">Inteligente</span>
+                        <svg class="model-dropup-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
+                    </button>
+                    <div id="model-dropdown-menu" class="model-dropup-menu" role="listbox">
+                        <button class="model-dropup-option active" type="button" data-model="smart" role="option" aria-selected="true">
+                            <span class="model-dropup-opt-icon">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2" ry="2"></rect><rect x="9" y="9" width="6" height="6"></rect><line x1="9" y1="1" x2="9" y2="4"></line><line x1="15" y1="1" x2="15" y2="4"></line><line x1="9" y1="20" x2="9" y2="23"></line><line x1="15" y1="20" x2="15" y2="23"></line><line x1="20" y1="9" x2="23" y2="9"></line><line x1="20" y1="14" x2="23" y2="14"></line><line x1="1" y1="9" x2="4" y2="9"></line><line x1="1" y1="14" x2="4" y2="14"></line></svg>
+                            </span>
+                            <span class="model-dropup-opt-text">
+                                <span class="model-dropup-opt-title">Inteligente</span>
+                                <span class="model-dropup-opt-desc">gemini-4-hydrogen (low)</span>
+                            </span>
+                            <svg class="model-dropup-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                        </button>
+                        <button class="model-dropup-option" type="button" data-model="fast" role="option" aria-selected="false">
+                            <span class="model-dropup-opt-icon">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                            </span>
+                            <span class="model-dropup-opt-text">
+                                <span class="model-dropup-opt-title">Rápido</span>
+                                <span class="model-dropup-opt-desc">gemini-3.8-flash</span>
+                            </span>
+                            <svg class="model-dropup-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                        </button>
+                    </div>
+                </div>
                 <button id="pill-second-brain" class="ai-mode-pill" type="button" title="Second Brain (.md) — clique para exportar as notas do projeto">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 1.98-3A2.5 2.5 0 0 1 9.5 2Z"></path><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-1.98-3A2.5 2.5 0 0 0 14.5 2Z"></path></svg>
                     <span id="pill-second-brain-label">Brain</span>
@@ -325,8 +348,8 @@
         <div id="menu-btn-sair" class="context-item danger"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>Sair da Conta</div>
     </div>
     <div id="historico-menu">
-        <div style="font-weight: 600; font-size: 0.9rem; margin-bottom: 8px; color: #F58220; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 4px;">Histórico de Perguntas</div>
-        <div id="lista-historico-popup" style="max-height: 350px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px;"><div style="color: #8b949e; font-size: 0.85rem; text-align: center; padding: 10px;">Nenhuma pergunta nesta conversa.</div></div>
+        <div class="historico-menu-header">Histórico de Perguntas</div>
+        <div id="lista-historico-popup"><div class="historico-empty">Nenhuma pergunta nesta conversa.</div></div>
     </div>
     <div id="notifications-menu">
         <div style="font-weight: 600; font-size: 0.9rem; margin-bottom: 8px; color: #F58220; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 4px;">Notificações</div>

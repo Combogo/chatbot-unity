@@ -176,20 +176,173 @@ body {
 
 /* Menu Flutuante do Histórico */
 #historico-menu {
-    position: fixed; background: rgba(22, 27, 34, 0.95); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px);
-    border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); 
-    padding: 12px; width: 320px; max-height: calc(85vh - 60px); display: none; z-index: 100005;
-    flex-direction: column; box-sizing: border-box;
+    position: fixed; background: rgba(22, 27, 34, 0.96); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px);
+    border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; box-shadow: 0 12px 32px rgba(0,0,0,0.55); 
+    padding: 12px; width: 340px; max-height: min(460px, calc(82vh - 60px)); display: none; z-index: 100005;
+    flex-direction: column; box-sizing: border-box; overflow: hidden;
+}
+
+.historico-menu-header {
+    flex: 0 0 auto;
+    font-weight: 600;
+    font-size: 0.9rem;
+    margin-bottom: 10px;
+    color: var(--brand-color, #F58220);
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    padding-bottom: 8px;
 }
 
 #lista-historico-popup {
-    max-height: min(400px, calc(80vh - 120px));
+    flex: 1 1 auto;
+    min-height: 0;
     overflow-y: auto;
     overflow-x: hidden;
+    overscroll-behavior: contain;
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 8px;
     padding-right: 4px;
+}
+
+.historico-item {
+    flex: 0 0 auto;
+    flex-shrink: 0;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 9px 11px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.84rem;
+    line-height: 1.4;
+    color: #c9d1d9;
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    transition: border-color 0.2s, background 0.2s, color 0.2s;
+    white-space: normal;
+    word-break: break-word;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.historico-item:hover {
+    border-color: var(--brand-color, #F58220);
+    background: rgba(var(--brand-rgb, 243, 114, 27), 0.12);
+    color: #ffffff;
+}
+
+.historico-empty {
+    color: #8b949e;
+    font-size: 0.85rem;
+    text-align: center;
+    padding: 12px 8px;
+}
+
+/* Seletor Drop-Up de Modelo na Barra do Chat */
+.model-dropup-wrapper {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+}
+
+.model-dropup-trigger {
+    gap: 6px;
+}
+
+.model-dropup-chevron {
+    transition: transform 0.2s ease;
+    opacity: 0.8;
+}
+
+.model-dropup-wrapper.open .model-dropup-chevron {
+    transform: rotate(180deg);
+}
+
+.model-dropup-menu {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 0;
+    min-width: 225px;
+    background: rgba(22, 27, 34, 0.98);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 10px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+    padding: 5px;
+    display: none;
+    flex-direction: column;
+    gap: 3px;
+    z-index: 100020;
+}
+
+.model-dropup-wrapper.open .model-dropup-menu {
+    display: flex;
+}
+
+.model-dropup-option {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 7px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: #c9d1d9;
+    cursor: pointer;
+    text-align: left;
+    font-family: inherit;
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.model-dropup-option:hover {
+    background: rgba(255, 255, 255, 0.06);
+    color: #ffffff;
+}
+
+.model-dropup-option.active {
+    background: rgba(var(--brand-rgb, 243, 114, 27), 0.15);
+    border-color: rgba(var(--brand-rgb, 243, 114, 27), 0.35);
+    color: #ffffff;
+}
+
+.model-dropup-opt-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--brand-color, #F58220);
+    flex-shrink: 0;
+}
+
+.model-dropup-opt-text {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+}
+
+.model-dropup-opt-title {
+    font-size: 0.82rem;
+    font-weight: 600;
+    line-height: 1.25;
+}
+
+.model-dropup-opt-desc {
+    font-size: 0.7rem;
+    color: #8b949e;
+    line-height: 1.25;
+}
+
+.model-dropup-check {
+    opacity: 0;
+    color: var(--brand-color, #F58220);
+    flex-shrink: 0;
+}
+
+.model-dropup-option.active .model-dropup-check {
+    opacity: 1;
 }
 
 #lista-historico-popup::-webkit-scrollbar { width: 5px; }

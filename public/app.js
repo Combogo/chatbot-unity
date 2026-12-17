@@ -25,14 +25,30 @@ function atualizarStatusSecondBrainUI() {
     }
 }
 
+const SVG_BOLT = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>`;
+
 function selecionarModeloModo(modo) {
     const modoNormalizado = modo === 'fast' ? 'fast' : 'smart';
     coreState.modeloModo = modoNormalizado;
     localStorage.setItem('unity_modelo_modo', modoNormalizado);
-    const btnFast = document.getElementById('pill-model-fast');
-    const btnSmart = document.getElementById('pill-model-smart');
-    if (btnFast) btnFast.classList.toggle('active', modoNormalizado === 'fast');
-    if (btnSmart) btnSmart.classList.toggle('active', modoNormalizado === 'smart');
+
+    const labelEl = document.getElementById('model-dropdown-label');
+    const iconEl = document.getElementById('model-dropdown-icon');
+    if (labelEl) labelEl.innerText = modoNormalizado === 'fast' ? 'Rápido' : 'Inteligente';
+    if (iconEl) iconEl.innerHTML = modoNormalizado === 'fast' ? SVG_BOLT : SVG_CHIP;
+
+    document.querySelectorAll('.model-dropup-option').forEach(opt => {
+        const isAtivo = opt.dataset.model === modoNormalizado;
+        opt.classList.toggle('active', isAtivo);
+        opt.setAttribute('aria-selected', isAtivo ? 'true' : 'false');
+    });
+}
+
+function fecharDropdownModelo() {
+    const wrapper = document.getElementById('model-dropdown-wrapper');
+    const trigger = document.getElementById('btn-model-dropdown');
+    if (wrapper) wrapper.classList.remove('open');
+    if (trigger) trigger.setAttribute('aria-expanded', 'false');
 }
 
 export { coreState };
@@ -261,13 +277,26 @@ function inicializarAppDOM() {
         exportarSecondBrainMarkdown(proj, pIdx);
         mostrarToast('Second Brain exportado em .md!', 'rgba(46, 204, 113, 0.9)', SVG_DOWNLOAD);
     });
-    bind('pill-model-fast', 'click', () => {
-        selecionarModeloModo('fast');
-        mostrarToast('Modo Rápido ativado (gemini-3.8-flash).', 'rgba(245, 130, 32, 0.9)', SVG_CHIP);
+    bind('btn-model-dropdown', 'click', (e) => {
+        e.stopPropagation();
+        const wrapper = document.getElementById('model-dropdown-wrapper');
+        const trigger = document.getElementById('btn-model-dropdown');
+        if (!wrapper) return;
+        const abriu = wrapper.classList.toggle('open');
+        if (trigger) trigger.setAttribute('aria-expanded', abriu ? 'true' : 'false');
     });
-    bind('pill-model-smart', 'click', () => {
-        selecionarModeloModo('smart');
-        mostrarToast('Modo Inteligente ativado (gemini-4-hydrogen low).', 'rgba(245, 130, 32, 0.9)', SVG_CHIP);
+    document.querySelectorAll('.model-dropup-option').forEach(opt => {
+        opt.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const modo = opt.dataset.model === 'fast' ? 'fast' : 'smart';
+            selecionarModeloModo(modo);
+            fecharDropdownModelo();
+            mostrarToast(
+                modo === 'fast' ? 'Modo Rápido ativado (gemini-3.8-flash).' : 'Modo Inteligente ativado (gemini-4-hydrogen low).',
+                'rgba(245, 130, 32, 0.9)',
+                SVG_CHIP
+            );
+        });
     });
     selecionarModeloModo(coreState.modeloModo || 'smart');
     atualizarStatusSecondBrainUI();
@@ -523,6 +552,7 @@ function inicializarAppDOM() {
             if (btnG) btnG.classList.remove('active');
         }
         if (!e.target.closest('#historico-menu') && !e.target.closest('#btn-historico-header')) { const m = document.getElementById('historico-menu'); if(m) m.style.display = 'none'; }
+        if (!e.target.closest('#model-dropdown-wrapper')) { fecharDropdownModelo(); }
         if (!e.target.closest('#context-menu') && !e.target.closest('.projeto-header') && !e.target.closest('.conversa-item')) { const m = document.getElementById('context-menu'); if(m) m.style.display = 'none'; }
     });
 
@@ -1696,10 +1726,10 @@ function abrirMenuHistorico(event) {
     event.stopPropagation();
     const menu = document.getElementById('historico-menu');
     const btn = document.getElementById('btn-historico-header').getBoundingClientRect();
-    if (menu.style.display === 'block') { menu.style.display = 'none'; }
+    if (menu.style.display === 'flex') { menu.style.display = 'none'; }
     else {
         document.getElementById('config-menu').style.display = 'none'; document.getElementById('profile-menu').style.display = 'none'; document.getElementById('notifications-menu').style.display = 'none';
-        menu.style.display = 'block'; 
+        menu.style.display = 'flex'; 
         
         if (window.innerWidth <= 768) {
             menu.style.left = 'auto'; menu.style.right = '15px'; menu.style.transform = 'none';
@@ -1954,13 +1984,14 @@ export function renderizarChat(forceScrollArg = false) {
         }
 
         if(msg.papel === 'aluno') {
-            const textoCurto = txtMsg.length > 40 ? txtMsg.substring(0, 40) + '...' : txtMsg;
-            indiceHTML += `<div class="historico-item" data-idx="${idx}" style="padding: 8px; border-radius: 6px; cursor: pointer; font-size: 0.85rem; color: #c9d1d9; background: rgba(255,255,255,0.03); border: 1px solid transparent; transition: all 0.2s; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHTML(textoCurto) || 'Imagem Anexada'}</div>`;
+            const textoLimpo = (txtMsg || '').replace(/\s+/g, ' ').trim();
+            const textoCurto = textoLimpo.length > 90 ? textoLimpo.substring(0, 90) + '...' : textoLimpo;
+            indiceHTML += `<div class="historico-item" data-idx="${idx}" title="${escapeHTML(textoLimpo) || 'Imagem Anexada'}">${escapeHTML(textoCurto) || 'Imagem Anexada'}</div>`;
         }
     });
     
     const listaIndice = document.getElementById('lista-historico-popup');
-    listaIndice.innerHTML = indiceHTML || `<div style="color: #8b949e; font-size: 0.85rem; text-align: center; padding: 10px;">Nenhuma pergunta nesta conversa.</div>`;
+    listaIndice.innerHTML = indiceHTML || `<div class="historico-empty">Nenhuma pergunta nesta conversa.</div>`;
 
     if (conversa.processando) {
         const textoMeme = conversa.memeAtual || "Pensando na melhor solução...";
