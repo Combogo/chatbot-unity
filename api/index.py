@@ -111,6 +111,18 @@ def verificar_token(authorization: str = Header(None)):
         raise HTTPException(status_code=401, detail=f"Token Inválido ou Expirado")
 
 # ==========================================================
+# ROTA DE HEALTH CHECK
+# ==========================================================
+@app.get("/api/health")
+def health_check():
+    return {
+        "status": "ok",
+        "model": DEFAULT_MODEL,
+        "fallbacks": FALLBACK_MODELS,
+        "thinking_level": THINKING_LEVEL
+    }
+
+# ==========================================================
 # ROTA DE UPLOAD SEGURO (PONTE PARA O IMGBB)
 # ==========================================================
 @app.post("/api/upload")
