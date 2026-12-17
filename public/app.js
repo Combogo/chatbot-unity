@@ -8,16 +8,31 @@ import { construirContextoSecondBrain, aplicarBrainDelta, carregarBrainDoDiscoSe
 const API_CHAT_URL = '/api/chat';
 
 function atualizarStatusSecondBrainUI() {
-    const el = document.getElementById('status-second-brain');
-    if (!el) return;
     const pIdx = coreState.idProjetoAtivo ?? 0;
     const proj = coreState.projetos[pIdx];
     const brain = carregarSecondBrain(proj, pIdx);
     const totalItens = (brain.decisoes?.length || 0) + (brain.scripts?.length || 0) + (brain.sistemas?.length || 0);
     const emDisco = Boolean(coreState.pastaBrainHandle || coreState.pastaUnityHandle);
-    el.innerText = emDisco
-        ? `${totalItens} notas • .md local`
-        : `${totalItens} notas • navegador`;
+    const el = document.getElementById('status-second-brain');
+    if (el) {
+        el.innerText = emDisco
+            ? `${totalItens} notas • .md local`
+            : `${totalItens} notas • navegador`;
+    }
+    const pillLabel = document.getElementById('pill-second-brain-label');
+    if (pillLabel) {
+        pillLabel.innerText = totalItens > 0 ? `Brain (${totalItens})` : 'Brain';
+    }
+}
+
+function selecionarModeloModo(modo) {
+    const modoNormalizado = modo === 'fast' ? 'fast' : 'smart';
+    coreState.modeloModo = modoNormalizado;
+    localStorage.setItem('unity_modelo_modo', modoNormalizado);
+    const btnFast = document.getElementById('pill-model-fast');
+    const btnSmart = document.getElementById('pill-model-smart');
+    if (btnFast) btnFast.classList.toggle('active', modoNormalizado === 'fast');
+    if (btnSmart) btnSmart.classList.toggle('active', modoNormalizado === 'smart');
 }
 
 export { coreState };
@@ -240,6 +255,21 @@ function inicializarAppDOM() {
         exportarSecondBrainMarkdown(proj, pIdx);
         mostrarToast('Second Brain exportado em .md!', 'rgba(46, 204, 113, 0.9)', SVG_DOWNLOAD);
     });
+    bind('pill-second-brain', 'click', () => {
+        const pIdx = coreState.idProjetoAtivo ?? 0;
+        const proj = coreState.projetos[pIdx] || { nome: 'Projeto Local' };
+        exportarSecondBrainMarkdown(proj, pIdx);
+        mostrarToast('Second Brain exportado em .md!', 'rgba(46, 204, 113, 0.9)', SVG_DOWNLOAD);
+    });
+    bind('pill-model-fast', 'click', () => {
+        selecionarModeloModo('fast');
+        mostrarToast('Modo Rápido ativado (gemini-3.8-flash).', 'rgba(245, 130, 32, 0.9)', SVG_CHIP);
+    });
+    bind('pill-model-smart', 'click', () => {
+        selecionarModeloModo('smart');
+        mostrarToast('Modo Inteligente ativado (gemini-4-hydrogen low).', 'rgba(245, 130, 32, 0.9)', SVG_CHIP);
+    });
+    selecionarModeloModo(coreState.modeloModo || 'smart');
     atualizarStatusSecondBrainUI();
 
     // BINDING DO BOTÃO DE SLASH COMMANDS (/) E POPUP
@@ -2274,7 +2304,8 @@ ${textoFinal}`;
             texto: promptInjetado, detalhado: coreState.prefDetalhado, codigo_comentado: coreState.prefComentado, gerar_codigo_planejamento: coreState.prefGerarCodigoPlanejamento, profissao: coreState.perfilGlobalData.profissao, tags: coreState.perfilGlobalData.tags,
             projeto_nome: coreState.projetos[pIdx].nome || "", projeto_genero: coreState.projetos[pIdx].genero || "", projeto_descricao: coreState.projetos[pIdx].descricao || "",
             second_brain_context: brainCtx.promptContext || "",
-            enable_brain_delta: true
+            enable_brain_delta: true,
+            modelo_preferido: coreState.modeloModo || 'smart'
         };
         if (imgBase64) { payload.imagem_base64 = imgBase64; payload.mime_type = imgMime; }
 

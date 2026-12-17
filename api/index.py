@@ -37,6 +37,14 @@ DEFAULT_MODEL = os.environ.get("GEMINI_MODEL", "gemini-4-hydrogen")
 FALLBACK_MODELS = ["gemini-3.8-flash", "gemini-3.5-flash-lite"]
 THINKING_LEVEL = os.environ.get("GEMINI_THINKING_LEVEL", "low")
 
+ALLOWED_MODEL_PRESETS = {
+    "fast": "gemini-3.8-flash",
+    "smart": "gemini-4-hydrogen",
+    "gemini-3.8-flash": "gemini-3.8-flash",
+    "gemini-4-hydrogen": "gemini-4-hydrogen",
+    "gemini-3.5-flash-lite": "gemini-3.5-flash-lite"
+}
+
 BRAIN_DELTA_REGEX = re.compile(
     r"<!--\s*COMBOBOY_BRAIN_DELTA\s*(\{.*?\})\s*-->",
     re.DOTALL
@@ -94,6 +102,7 @@ class Mensagem(BaseModel):
     projeto_descricao: str = ""
     second_brain_context: str = ""
     enable_brain_delta: bool = True
+    modelo_preferido: str = ""
 
 # Novo modelo para receber o upload da imagem
 class UploadRequest(BaseModel):
@@ -199,8 +208,9 @@ def chat(
 
         conteudos.append(msg.texto)
 
-        # Lista ordenada de modelos a tentar: modelo padrão seguido pelos fallbacks
-        modelos_para_tentar = [DEFAULT_MODEL] + [m for m in FALLBACK_MODELS if m != DEFAULT_MODEL]
+        # Lista ordenada de modelos a tentar: modelo escolhido pelo usuário (ou padrão) seguido pelos fallbacks
+        modelo_inicial = ALLOWED_MODEL_PRESETS.get((msg.modelo_preferido or "").strip().lower(), DEFAULT_MODEL)
+        modelos_para_tentar = [modelo_inicial] + [m for m in ([DEFAULT_MODEL] + FALLBACK_MODELS) if m != modelo_inicial]
         
         resposta = None
         modelo_utilizado = None

@@ -66,16 +66,16 @@ updated: ${brain.atualizado_em}
 tags: [comboboy-brain, unity${brain.projeto_genero ? ', ' + brain.projeto_genero.toLowerCase().replace(/\s+/g, '-') : ''}]
 ---
 
-# 🧠 ${brain.projeto_nome} — Second Brain
+# ${brain.projeto_nome} — Second Brain
 
 - **Gênero:** ${brain.projeto_genero || 'Não informado'}
 - **Resumo Vivo:** ${brain.resumo || brain.projeto_descricao || 'Em definição'}
 - **Tópicos Unity:** ${tags || 'Nenhum registrado ainda'}
 
-## 🗺️ Notas Conectadas
-- [[01_Decisoes|📌 Decisões Técnicas & Game Design]] (${brain.decisoes.length})
-- [[02_Arquitetura_e_Scripts|🧩 Arquitetura, Sistemas & Scripts]] (${brain.sistemas.length} sistemas, ${brain.scripts.length} scripts)
-- [[03_Pendencias_e_Contexto|✅ Pendências & Próximos Passos]] (${brain.pendencias.length})
+## Notas Conectadas
+- [[01_Decisoes|Decisões Técnicas & Game Design]] (${brain.decisoes.length})
+- [[02_Arquitetura_e_Scripts|Arquitetura, Sistemas & Scripts]] (${brain.sistemas.length} sistemas, ${brain.scripts.length} scripts)
+- [[03_Pendencias_e_Contexto|Pendências & Próximos Passos]] (${brain.pendencias.length})
 `;
 
     const decisoesMd = `---
@@ -83,8 +83,8 @@ title: Decisões — ${brain.projeto_nome}
 updated: ${brain.atualizado_em}
 ---
 
-# 📌 Decisões Técnicas & Game Design
-← [[00_Index|Voltar ao Índice]]
+# Decisões Técnicas & Game Design
+<- [[00_Index|Voltar ao Índice]]
 
 ${brain.decisoes.length > 0 ? brain.decisoes.map(d => `- ${d}`).join('\n') : '_Nenhuma decisão registrada ainda._'}
 `;
@@ -94,8 +94,8 @@ title: Arquitetura e Scripts — ${brain.projeto_nome}
 updated: ${brain.atualizado_em}
 ---
 
-# 🧩 Arquitetura, Sistemas & Scripts
-← [[00_Index|Voltar ao Índice]]
+# Arquitetura, Sistemas & Scripts
+<- [[00_Index|Voltar ao Índice]]
 
 ## Sistemas do Jogo
 ${brain.sistemas.length > 0 ? brain.sistemas.map(s => `- ${s}`).join('\n') : '_Nenhum sistema registrado ainda._'}
@@ -109,8 +109,8 @@ title: Pendências e Contexto — ${brain.projeto_nome}
 updated: ${brain.atualizado_em}
 ---
 
-# ✅ Pendências & Próximos Passos
-← [[00_Index|Voltar ao Índice]]
+# Pendências & Próximos Passos
+<- [[00_Index|Voltar ao Índice]]
 
 ${brain.pendencias.length > 0 ? brain.pendencias.map(p => `- [ ] ${p}`).join('\n') : '_Nenhuma pendência aberta._'}
 `;

@@ -25,6 +25,7 @@ export const coreState = {
     tagsSelecionadas: [],
     mapUsuarios: {},
     modoIA: localStorage.getItem('unity_modo_ia') || 'research',
+    modeloModo: localStorage.getItem('unity_modelo_modo') || 'smart',
     pastaUnityHandle: null,
     pastaBrainHandle: null,
     pastaUnityNome: '',
